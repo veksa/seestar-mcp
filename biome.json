@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!dist", "!.cache", "!coverage"]
+		"includes": ["**", "!dist", "!.cache", "!coverage", "!.claude/settings.local.json"]
 	},
 	"formatter": {
 		"enabled": true,
