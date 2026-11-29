@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type AlpacaParams, DEVICE_TYPES, type DeviceType } from "../alpaca/client.js";
 import { AlpacaDevice } from "../alpaca/device.js";
+import type { ServerConfig } from "../config.js";
 import type { Session } from "../session.js";
 import { errorResult, guard, textResult } from "./result.js";
 
@@ -12,14 +13,25 @@ import { errorResult, guard, textResult } from "./result.js";
  * specification — a focuser's position, a filter wheel's names, a switch, a dome — without needing a
  * typed wrapper for every device class.
  */
-export function registerGenericTools(server: McpServer, session: Session): void {
-	const target = (deviceType?: DeviceType, deviceNumber?: number): AlpacaDevice => {
+export function registerGenericTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	// The tool decides which device it addresses, so it keeps that address for its own replies
+	// rather than asking the device to hand it back.
+	const target = (deviceType?: DeviceType, deviceNumber?: number) => {
 		const current = session.requireTarget();
-		return new AlpacaDevice(
+		const address = {
+			device_type: deviceType ?? current.deviceType,
+			device_number: deviceNumber ?? current.deviceNumber,
+		};
+		const device = new AlpacaDevice(
 			session.client(current.host, current.port),
-			deviceType ?? current.deviceType,
-			deviceNumber ?? current.deviceNumber,
+			address.device_type,
+			address.device_number,
 		);
+		return { device, address };
 	};
 
 	server.registerTool(
@@ -39,18 +51,17 @@ export function registerGenericTools(server: McpServer, session: Session): void 
 		},
 		async ({ property, device_type, device_number }) =>
 			guard(async () => {
-				const device = target(device_type, device_number);
+				const { device, address } = target(device_type, device_number);
 				const value = await device.get<unknown>(property);
 				return textResult(`${device.id}/${property} = ${format(value)}`, {
-					device_type: device.deviceType,
-					device_number: device.deviceNumber,
+					...address,
 					property,
 					value: value as unknown,
 				});
 			}),
 	);
 
-	if (session.config.readOnly) return;
+	if (config.readOnly) return;
 
 	server.registerTool(
 		"alpaca_put",
@@ -92,13 +103,12 @@ export function registerGenericTools(server: McpServer, session: Session): void 
 				}
 
 				if (!isStop(method, parsed)) await session.beforeMovement();
-				const device = target(device_type, device_number);
+				const { device, address } = target(device_type, device_number);
 				const value = await device.put<unknown>(method, parsed);
 				return textResult(
 					`${device.id}/${method} accepted.${value === null ? "" : `\n${format(value)}`}`,
 					{
-						device_type: device.deviceType,
-						device_number: device.deviceNumber,
+						...address,
 						method,
 						result: value as unknown,
 					},

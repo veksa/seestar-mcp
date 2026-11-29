@@ -1,4 +1,5 @@
 import type { AlpacaClient, AlpacaParams, DeviceType, RequestOptions } from "./client.js";
+import type { AlpacaImage } from "./imagebytes.js";
 
 /** The properties every Alpaca device exposes, regardless of type. */
 export interface DeviceDescription {
@@ -24,8 +25,8 @@ export interface DeviceDescription {
 export class AlpacaDevice {
 	constructor(
 		readonly client: AlpacaClient,
-		readonly deviceType: DeviceType,
-		readonly deviceNumber: number,
+		private readonly deviceType: DeviceType,
+		private readonly deviceNumber: number,
 	) {}
 
 	/** `telescope/1`, for logs and error messages. */
@@ -39,6 +40,11 @@ export class AlpacaDevice {
 
 	put<T>(method: string, params?: AlpacaParams, options?: RequestOptions): Promise<T> {
 		return this.client.put<T>(this.deviceType, this.deviceNumber, method, params, options);
+	}
+
+	/** Download an image array (`imagearray`, `imagearrayvariant`) from this device. */
+	protected getImage(method: string, options?: RequestOptions): Promise<AlpacaImage> {
+		return this.client.getImage(this.deviceType, this.deviceNumber, method, options);
 	}
 
 	isConnected(options?: RequestOptions): Promise<boolean> {

@@ -106,7 +106,7 @@ export class Camera extends AlpacaDevice {
 
 	/** Download the last image. Frames are large: give this a generous timeout. */
 	image(options?: RequestOptions): Promise<AlpacaImage> {
-		return this.client.getImage(this.deviceType, this.deviceNumber, "imagearray", options);
+		return this.getImage("imagearray", options);
 	}
 
 	/**
