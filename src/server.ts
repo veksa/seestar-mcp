@@ -29,19 +29,19 @@ export function createServer(config: ServerConfig): CreatedServer {
 	const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
 	const session = new Session(config);
 
-	registerDiscoveryTools(server, session);
-	registerTelescopeTools(server, session);
-	registerGenericTools(server, session);
-	registerCameraTools(server, session);
+	registerDiscoveryTools(server, session, config);
+	registerTelescopeTools(server, session, config);
+	registerGenericTools(server, session, config);
+	registerCameraTools(server, session, config);
 
 	// The Seestar tools stay registered in `auto`: whether the device is a Seestar is only known
 	// once something connects, and by then the tool list has been sent.
 	if (config.profile !== "generic") {
-		registerSeestarTools(server, session);
-		registerImagingTools(server, session);
-		registerSchedulerTools(server, session);
-		registerDownloadTools(server, session);
-		registerRawTools(server, session);
+		registerSeestarTools(server, session, config);
+		registerImagingTools(server, session, config);
+		registerSchedulerTools(server, session, config);
+		registerDownloadTools(server, session, config);
+		registerRawTools(server, session, config);
 	}
 
 	return { server, session };

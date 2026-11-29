@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Telescope } from "../alpaca/devices/telescope.js";
+import type { ServerConfig } from "../config.js";
 import { formatDeclination, formatRightAscension } from "../format.js";
 import { findAstap, type PlateSolution, SolveError, solvePlane } from "../imaging/astap.js";
 import { type CapturedFrame, captureFrame } from "../imaging/capture.js";
@@ -25,8 +26,12 @@ const SLEW_TIMEOUT_MS = 180_000;
 /** Let the mount settle after a slew before exposing. */
 const SETTLE_MS = 1_500;
 
-export function registerCameraTools(server: McpServer, session: Session): void {
-	if (session.config.readOnly) return;
+export function registerCameraTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	if (config.readOnly) return;
 
 	server.registerTool(
 		"camera_capture",
@@ -54,7 +59,7 @@ export function registerCameraTools(server: McpServer, session: Session): void {
 						exposureSeconds: exposure_s,
 						gain,
 						name: name ?? "capture",
-						captureDir: captureDir(session),
+						captureDir: captureDir(config),
 					},
 					{
 						camera: session.camera(camera ?? 0),
@@ -67,7 +72,7 @@ export function registerCameraTools(server: McpServer, session: Session): void {
 				let solveNote = "";
 				if (solve) {
 					try {
-						solution = await solveFrame(session, frame, frame.pointing);
+						solution = await solveFrame(config, frame, frame.pointing);
 					} catch (error) {
 						if (!(error instanceof SolveError)) throw error;
 						solveNote = `\n\nPlate solve failed: ${error.message}`;
@@ -132,7 +137,7 @@ export function registerCameraTools(server: McpServer, session: Session): void {
 		},
 		async (input) =>
 			guard(async () => {
-				const astap = await requireAstap(session);
+				const astap = await requireAstap(config);
 				await session.beforeMovement();
 				const telescope = session.telescope();
 				const equinox = await mountEquinox(telescope);
@@ -172,7 +177,7 @@ export function registerCameraTools(server: McpServer, session: Session): void {
 									gain: input.gain ?? 80,
 									name,
 									subdirectory: "center",
-									captureDir: captureDir(session),
+									captureDir: captureDir(config),
 								},
 								{ camera: session.camera(cameraNumber), telescope, equinox },
 							);
@@ -222,12 +227,12 @@ async function mountEquinox(telescope: Telescope): Promise<Equinox> {
 	return equinoxOf(system);
 }
 
-function captureDir(session: Session): string {
-	return session.config.captureDir ?? join(session.config.workDir, "captures");
+function captureDir(config: ServerConfig): string {
+	return config.captureDir ?? join(config.workDir, "captures");
 }
 
-async function requireAstap(session: Session) {
-	const found = await findAstap(session.config.astapPath);
+async function requireAstap(config: ServerConfig) {
+	const found = await findAstap(config.astapPath);
 	if (!found.path) {
 		throw new SessionError(
 			"The ASTAP plate solver was not found. Install ASTAP with a star database (D05 suits a " +
@@ -237,17 +242,17 @@ async function requireAstap(session: Session) {
 	}
 	return {
 		path: found.path,
-		databaseDir: session.config.astapDatabase,
-		catalog: session.config.astapCatalog,
+		databaseDir: config.astapDatabase,
+		catalog: config.astapCatalog,
 	};
 }
 
 async function solveFrame(
-	session: Session,
+	config: ServerConfig,
 	frame: CapturedFrame,
 	hint: Equatorial | undefined,
 ): Promise<PlateSolution> {
-	const astap = await requireAstap(session);
+	const astap = await requireAstap(config);
 	return solvePlane(binnedLuminance(frame.image), { hint, radiusDeg: 30 }, astap);
 }
 

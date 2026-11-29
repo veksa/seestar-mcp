@@ -81,7 +81,7 @@ export class Session {
 	private readonly clients = new Map<string, AlpacaClient>();
 	private driverCache = new Map<string, DriverKind>();
 
-	constructor(readonly config: ServerConfig) {
+	constructor(private readonly config: ServerConfig) {
 		if (config.host) {
 			this.currentTarget = {
 				host: config.host,

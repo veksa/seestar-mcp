@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { ServerConfig } from "../config.js";
 import type { AlbumFile } from "../seestar/albums.js";
 import { fileUrl } from "../seestar/albums.js";
 import { downloadFiles, summarise } from "../seestar/download.js";
@@ -14,7 +15,11 @@ import { errorResult, guard, textResult } from "./result.js";
  * knows what it captured and where it serves it from. What the processing server sees is only a
  * directory of files — that is the whole interface between the two halves.
  */
-export function registerDownloadTools(server: McpServer, session: Session): void {
+export function registerDownloadTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
 	server.registerTool(
 		"imaging_albums",
 		{
@@ -49,7 +54,7 @@ export function registerDownloadTools(server: McpServer, session: Session): void
 			}),
 	);
 
-	if (session.config.readOnly) return;
+	if (config.readOnly) return;
 
 	server.registerTool(
 		"imaging_download",
@@ -127,7 +132,7 @@ export function registerDownloadTools(server: McpServer, session: Session): void
 				const selected = input.limit ? wanted.slice(0, input.limit) : wanted;
 
 				const sessionName = input.session_name ?? album.name ?? "session";
-				const paths = sessionPaths(session.config.workDir, sessionName);
+				const paths = sessionPaths(config.workDir, sessionName);
 				const baseUrl = await seestar.imageBaseUrl(target.host);
 
 				const items = selected.map((file) => ({
@@ -155,7 +160,7 @@ export function registerDownloadTools(server: McpServer, session: Session): void
 					);
 				}
 
-				const outcomes = await downloadFiles(items, { timeoutMs: session.config.timeoutMs * 6 });
+				const outcomes = await downloadFiles(items, { timeoutMs: config.timeoutMs * 6 });
 				const summary = summarise(outcomes);
 				const failures = outcomes.filter((outcome) => outcome.status === "failed").slice(0, 5);
 

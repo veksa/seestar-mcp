@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { DEVICE_TYPES } from "../alpaca/client.js";
 import { type ConfiguredDevice, describeServer, discover } from "../alpaca/discovery.js";
+import type { ServerConfig } from "../config.js";
 import { formatFields } from "../format.js";
 import type { DriverKind, Session } from "../session.js";
 import { guard, textResult } from "./result.js";
@@ -24,7 +25,11 @@ const serverShape = z.object({
 });
 
 /** Discovery and device-selection tools. These work with any Alpaca server, not just Seestar. */
-export function registerDiscoveryTools(server: McpServer, session: Session): void {
+export function registerDiscoveryTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
 	server.registerTool(
 		"alpaca_discover",
 		{
@@ -97,7 +102,7 @@ export function registerDiscoveryTools(server: McpServer, session: Session): voi
 		},
 		async ({ host, port }) =>
 			guard(async () => {
-				const found = await describeServer({ address: host, port: port ?? session.config.port });
+				const found = await describeServer({ address: host, port: port ?? config.port });
 				if (found.error) {
 					return textResult(
 						`Could not read ${host}:${found.port}: ${found.error}`,

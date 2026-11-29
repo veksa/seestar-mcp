@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { TelescopeStatus } from "../alpaca/devices/telescope.js";
+import type { ServerConfig } from "../config.js";
 import {
 	formatBoolean,
 	formatDeclination,
@@ -32,8 +33,12 @@ const statusOutput = z.object({
 });
 
 /** Standard ASCOM telescope tools. They work against any Alpaca mount, Seestar included. */
-export function registerTelescopeTools(server: McpServer, session: Session): void {
-	const { readOnly, allowRaw } = session.config;
+export function registerTelescopeTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	const { readOnly, allowRaw } = config;
 
 	server.registerTool(
 		"telescope_status",
