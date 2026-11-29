@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { ServerConfig } from "../config.js";
 import { formatFields } from "../format.js";
-import { renderEvents, type SeestarEvent, waitForEvent } from "../seestar/events.js";
+import { renderEvents, type SeestarEvent } from "../seestar/events.js";
 import type { Session } from "../session.js";
 import { guard, textResult } from "./result.js";
 
@@ -12,8 +13,12 @@ import { guard, textResult } from "./result.js";
  * where everything that makes a Seestar a Seestar lives: the startup sequence, plate-solved gotos,
  * the filter wheel, the dew heater, and the firmware event stream.
  */
-export function registerSeestarTools(server: McpServer, session: Session): void {
-	const { readOnly } = session.config;
+export function registerSeestarTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	const { readOnly } = config;
 
 	server.registerTool(
 		"seestar_state",
@@ -441,7 +446,7 @@ async function settle(
 	timeoutSeconds: number,
 ): Promise<{ done: boolean; text: string; events: SeestarEvent[] }> {
 	const timeoutMs = timeoutSeconds * 1000;
-	const result = await waitForEvent(session.seestar().actions, eventName, {
+	const result = await session.seestar().waitForEvent(eventName, {
 		timeoutMs,
 		pollIntervalMs: Math.max(100, Math.min(1_000, timeoutMs / 10)),
 	});

@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { ServerConfig } from "../config.js";
 import type { Session } from "../session.js";
 import { errorResult, guard, textResult } from "./result.js";
 
@@ -10,8 +11,8 @@ import { errorResult, guard, textResult } from "./result.js";
  * telescope off. Both are off the default path: raw can be hidden with `--no-raw`, and power needs
  * `--allow-destructive` plus an explicit confirmation in the call.
  */
-export function registerRawTools(server: McpServer, session: Session): void {
-	const { allowRaw, allowDestructive, readOnly } = session.config;
+export function registerRawTools(server: McpServer, session: Session, config: ServerConfig): void {
+	const { allowRaw, allowDestructive, readOnly } = config;
 
 	if (allowRaw && !readOnly) {
 		server.registerTool(
@@ -49,11 +50,7 @@ export function registerRawTools(server: McpServer, session: Session): void {
 						}
 					}
 
-					const actions = session.seestar().actions;
-					const result =
-						wait === false
-							? await actions.methodAsync(method, parsed)
-							: await actions.methodSync(method, parsed);
+					const result = await session.seestar().rawMethod(method, parsed, wait !== false);
 
 					return textResult(`${method} returned:\n${JSON.stringify(result, null, 2)}`, {
 						method,

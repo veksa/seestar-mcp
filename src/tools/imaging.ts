@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { ServerConfig } from "../config.js";
 import { formatDuration } from "../format.js";
-import { findEvent, waitForEvent } from "../seestar/events.js";
+import { findEvent } from "../seestar/events.js";
 import type { Session } from "../session.js";
 import { guard, textResult } from "./result.js";
 
@@ -12,8 +13,12 @@ import { guard, textResult } from "./result.js";
  * request into a one-item schedule and runs it. That is also why it refuses while another schedule
  * is active, which the tools surface rather than hide.
  */
-export function registerImagingTools(server: McpServer, session: Session): void {
-	if (session.config.readOnly) {
+export function registerImagingTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	if (config.readOnly) {
 		registerReadOnlyImagingTools(server, session);
 		return;
 	}
@@ -152,7 +157,7 @@ export function registerImagingTools(server: McpServer, session: Session): void 
 					// Solving is asynchronous: reading the result straight away returns the previous
 					// solve, which is worse than useless — it looks like an answer.
 					const timeoutMs = (timeout_s ?? 60) * 1000;
-					const outcome = await waitForEvent(seestar.actions, "PlateSolve", {
+					const outcome = await seestar.waitForEvent("PlateSolve", {
 						timeoutMs,
 						pollIntervalMs: Math.max(200, Math.min(1_000, timeoutMs / 20)),
 					});

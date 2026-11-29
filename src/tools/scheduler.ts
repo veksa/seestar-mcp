@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { renderSchedule, type ScheduleAction, SeestarSchedule } from "../seestar/schedule.js";
+import type { ServerConfig } from "../config.js";
+import { renderSchedule, type ScheduleAction } from "../seestar/schedule.js";
 import type { Session } from "../session.js";
 import { guard, textResult } from "./result.js";
 
@@ -11,8 +12,12 @@ import { guard, textResult } from "./result.js";
  * arguments (minutes rather than seconds, a target name rather than a nested params object) so the
  * model does not have to know the wire format.
  */
-export function registerSchedulerTools(server: McpServer, session: Session): void {
-	const schedule = () => new SeestarSchedule(session.seestar().actions);
+export function registerSchedulerTools(
+	server: McpServer,
+	session: Session,
+	config: ServerConfig,
+): void {
+	const schedule = () => session.seestar().schedule();
 
 	server.registerTool(
 		"schedule_get",
@@ -39,7 +44,7 @@ export function registerSchedulerTools(server: McpServer, session: Session): voi
 			}),
 	);
 
-	if (session.config.readOnly) return;
+	if (config.readOnly) return;
 
 	server.registerTool(
 		"schedule_create",

@@ -1,6 +1,13 @@
 import type { SeestarActions } from "./actions.js";
 import { type AlbumListing, imageOrigin, parseAlbums } from "./albums.js";
-import { parseEvents, type SeestarEvent } from "./events.js";
+import {
+	parseEvents,
+	type SeestarEvent,
+	type WaitOptions,
+	type WaitResult,
+	waitForEvent,
+} from "./events.js";
+import { SeestarSchedule } from "./schedule.js";
 
 /**
  * High-level Seestar operations.
@@ -77,7 +84,29 @@ export interface LastImage {
 const CURRENT_POSITION = -1;
 
 export class SeestarDevice {
-	constructor(readonly actions: SeestarActions) {}
+	constructor(private readonly actions: SeestarActions) {}
+
+	/** The scheduler on this telescope. */
+	schedule(): SeestarSchedule {
+		return new SeestarSchedule(this.actions);
+	}
+
+	/** Wait for one firmware event (`PlateSolve`, `AutoGoto`…) to finish or fail. */
+	waitForEvent(name: string, options?: WaitOptions): Promise<WaitResult> {
+		return waitForEvent(this.actions, name, options);
+	}
+
+	/**
+	 * Send any firmware method as is — the escape hatch for what has no named method here.
+	 *
+	 * With `wait` the reply comes back; without it the call returns once the firmware has the
+	 * command, with the driver's acknowledgement.
+	 */
+	rawMethod(method: string, params: unknown, wait: boolean): Promise<unknown> {
+		return wait
+			? this.actions.methodSync<unknown>(method, params)
+			: this.actions.methodAsync(method, params);
+	}
 
 	/** Unfold the arm, level, and calibrate. Nothing else works until this has run. */
 	startup(latitude?: number, longitude?: number): Promise<unknown> {
