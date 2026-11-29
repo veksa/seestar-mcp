@@ -23,6 +23,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: corepack enable
       - run: yarn install --immutable
+      - run: npx shallowlint --format github
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
