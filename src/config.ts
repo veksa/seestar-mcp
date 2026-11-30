@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { DeviceType } from "./alpaca/client.js";
 import { DEVICE_TYPES } from "./alpaca/client.js";
 import { defaultWorkDir } from "./workdir.js";
 
@@ -212,6 +211,3 @@ function toNumber(source: string): (value: string) => number {
 function toBoolean(value: string): boolean {
 	return ["1", "true", "yes", "on"].includes(value.toLowerCase());
 }
-
-/** The device types a caller may name, re-exported so tools can validate against the same list. */
-export const deviceTypes: readonly DeviceType[] = DEVICE_TYPES;

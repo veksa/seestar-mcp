@@ -5,8 +5,6 @@ import {
 	AlpacaTransportError,
 	AscomErrorCode,
 	describeErrorNumber,
-	isNotConnected,
-	isNotImplemented,
 } from "../../src/alpaca/errors.js";
 
 describe("describeErrorNumber", () => {
@@ -41,26 +39,6 @@ describe("AlpacaDeviceError", () => {
 	it("survives without a message from the device", () => {
 		const error = new AlpacaDeviceError(0x500, "", {});
 		expect(error.message).toBe("DriverError 0x500: no message");
-	});
-});
-
-describe("error predicates", () => {
-	it("spots a disconnected device", () => {
-		expect(isNotConnected(new AlpacaDeviceError(AscomErrorCode.NotConnected, "", {}))).toBe(true);
-		expect(isNotConnected(new AlpacaDeviceError(AscomErrorCode.InvalidValue, "", {}))).toBe(false);
-		expect(isNotConnected(new Error("boom"))).toBe(false);
-	});
-
-	it("spots an unimplemented member", () => {
-		expect(isNotImplemented(new AlpacaDeviceError(AscomErrorCode.NotImplemented, "", {}))).toBe(
-			true,
-		);
-		expect(
-			isNotImplemented(new AlpacaDeviceError(AscomErrorCode.ActionNotImplemented, "", {})),
-		).toBe(true);
-		expect(isNotImplemented(new AlpacaDeviceError(AscomErrorCode.InvalidValue, "", {}))).toBe(
-			false,
-		);
 	});
 });
 

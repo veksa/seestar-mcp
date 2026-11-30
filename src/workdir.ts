@@ -17,8 +17,6 @@ import { join, resolve } from "node:path";
  * among the several hundred the stack left behind.
  */
 
-export const SESSION_DIRECTORIES = ["raw", "process", "result", "logs"] as const;
-
 export function defaultWorkDir(env: NodeJS.ProcessEnv = process.env): string {
 	return resolve(env.ASTRO_WORK_DIR ?? join(homedir(), "astro"));
 }

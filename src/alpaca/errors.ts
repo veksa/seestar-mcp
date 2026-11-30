@@ -106,17 +106,3 @@ export class AlpacaTransportError extends AlpacaError {
 		this.timedOut = options?.timedOut ?? false;
 	}
 }
-
-/** True when the device told us it is not connected — the most common recoverable case. */
-export function isNotConnected(error: unknown): boolean {
-	return error instanceof AlpacaDeviceError && error.errorNumber === AscomErrorCode.NotConnected;
-}
-
-/** True when the device does not implement the property or method at all. */
-export function isNotImplemented(error: unknown): boolean {
-	return (
-		error instanceof AlpacaDeviceError &&
-		(error.errorNumber === AscomErrorCode.NotImplemented ||
-			error.errorNumber === AscomErrorCode.ActionNotImplemented)
-	);
-}

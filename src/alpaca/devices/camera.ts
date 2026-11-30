@@ -3,26 +3,6 @@ import { AlpacaDevice } from "../device.js";
 import type { AlpacaImage } from "../imagebytes.js";
 import { readMany } from "./telescope.js";
 
-/** ASCOM SensorType. */
-export const SensorType = {
-	Monochrome: 0,
-	Color: 1,
-	RGGB: 2,
-	CMYG: 3,
-	CMYG2: 4,
-	LRGB: 5,
-} as const;
-
-/** ASCOM CameraStates. */
-export const CameraState = {
-	Idle: 0,
-	Waiting: 1,
-	Exposing: 2,
-	Reading: 3,
-	Download: 4,
-	Error: 5,
-} as const;
-
 /** What a camera says about itself — the parts that matter for taking and labelling a frame. */
 export interface CameraInfo {
 	name?: string;
