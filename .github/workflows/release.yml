@@ -1,28 +1,41 @@
+# A version tag (`yarn release 0.2.0` makes and pushes `v0.2.0`) stages seestar-mcp on npm, not publishes it: a
+# maintainer approves it with 2FA (`npm stage list seestar-mcp`, then `npm stage approve <id>`), and only then can it
+# be installed. Needs the NPM_TOKEN secret: a granular token with "Read and write (stage only)" on seestar-mcp.
 name: Release
 
 on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # Required for npm trusted publishing (provenance without a long-lived token).
+      # Provenance attestation.
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - run: corepack enable
+      # After setup-node, not before: setup-node installs its own Node, and corepack must be enabled against it.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-          cache: yarn
+      - run: corepack enable
+      - name: The tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
       - run: yarn install --immutable
+      - run: npx shallowlint --format github
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
       - run: yarn build
-      # npm rather than yarn: provenance attestation is an npm CLI feature.
-      - run: npm publish --provenance --access public
+      # `npm stage` needs npm 11.15 or later; Node 22 comes with npm 10.
+      - run: npm install --global npm@11
+      # A pre-release (1.2.0-beta.1) goes to the `next` dist-tag.
+      - run: npm stage publish --provenance --access public --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

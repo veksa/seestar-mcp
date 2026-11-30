@@ -47,6 +47,7 @@
 		"test:coverage": "vitest run --coverage",
 		"inspect": "yarn build && yarn dlx @modelcontextprotocol/inspector node dist/index.js",
 		"prepublishOnly": "yarn build",
+		"release": "node scripts/release.mjs",
 		"sim:fetch": "node scripts/fetch-omnisim.mjs",
 		"test:sim": "node scripts/fetch-omnisim.mjs && vitest run --config vitest.sim.config.ts",
 		"siril:fetch": "node scripts/fetch-siril.mjs",
