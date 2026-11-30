@@ -6,7 +6,6 @@ import {
 	type AlpacaImage,
 	decodeImageBytes,
 	decodeImageJson,
-	encodeImageBytes,
 	ImageDecodeError,
 } from "../../src/alpaca/imagebytes.js";
 import { astapArguments, parseAstapIni, SolveError } from "../../src/imaging/astap.js";
@@ -23,6 +22,7 @@ import { encodeFits16, encodeFitsFloat, formatCard } from "../../src/imaging/fit
 import { bayerPattern, binnedLuminance, frameStats } from "../../src/imaging/frame.js";
 import { previewPng } from "../../src/imaging/preview.js";
 import { readFitsHeader } from "../../src/processing/fits.js";
+import { encodeImageBytes } from "../fake/imagebytes.js";
 import { expectFailure } from "../helpers.js";
 
 let workDir: string;

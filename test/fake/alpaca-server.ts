@@ -1,7 +1,8 @@
 import { createSocket, type Socket } from "node:dgram";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { type AlpacaImage, encodeImageBytes } from "../../src/alpaca/imagebytes.js";
+import type { AlpacaImage } from "../../src/alpaca/imagebytes.js";
+import { encodeImageBytes } from "./imagebytes.js";
 import { SeestarSim } from "./seestar-sim.js";
 
 /**
