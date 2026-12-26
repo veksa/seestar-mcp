@@ -44,6 +44,7 @@
 		"lint:fix": "biome check --write .",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"check-all": "shallowlint && yarn lint && yarn typecheck && yarn test",
 		"test:coverage": "vitest run --coverage",
 		"inspect": "yarn build && yarn dlx @modelcontextprotocol/inspector node dist/index.js",
 		"prepublishOnly": "yarn build",
@@ -63,7 +64,7 @@
 		"@modelcontextprotocol/client": "^2.4.0",
 		"@types/node": "^26.6.6",
 		"@vitest/coverage-v8": "^4.1.12",
-		"shallowlint": "^0.3.2",
+		"shallowlint": "^0.5.0",
 		"tsx": "^4.23.15",
 		"typescript": "^7.0.2",
 		"vitest": "^4.1.12"
