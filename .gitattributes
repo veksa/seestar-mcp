@@ -4,3 +4,4 @@
 # difference on every line of every file — green locally, red on the Windows runner. Pinning the
 # line ending is what keeps one checkout the same as another.
 * text=auto eol=lf
+.shallowlint-baseline.json merge=union

@@ -1,0 +1,7 @@
+{
+	"shallowlint": 1,
+	"findings": {
+		"long-function:src/processing/stepTools.ts#registerStepTools": 4,
+		"twin-constant:src/imaging/capture+src/server": 1
+	}
+}
