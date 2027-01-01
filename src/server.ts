@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import type { ServerConfig } from "./config.js";
+import { SERVER_NAME, SERVER_VERSION } from "./identity.js";
 import { Session } from "./session.js";
 import { registerCameraTools } from "./tools/camera.js";
 import { registerDiscoveryTools } from "./tools/discovery.js";
@@ -11,8 +12,7 @@ import { registerSchedulerTools } from "./tools/scheduler.js";
 import { registerSeestarTools } from "./tools/seestar.js";
 import { registerTelescopeTools } from "./tools/telescope.js";
 
-export const SERVER_NAME = "seestar-mcp";
-export const SERVER_VERSION = "0.1.0";
+export { SERVER_NAME, SERVER_VERSION };
 
 export interface CreatedServer {
 	server: McpServer;

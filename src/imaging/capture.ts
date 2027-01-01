@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Camera, CameraInfo } from "../alpaca/devices/camera.js";
 import type { Telescope } from "../alpaca/devices/telescope.js";
 import type { AlpacaImage } from "../alpaca/imagebytes.js";
+import { SERVER_NAME } from "../identity.js";
 import { sanitizeSessionName } from "../workdir.js";
 import { type Equatorial, type Equinox, fromMount } from "./coords.js";
 import { encodeFits16, type FitsCard } from "./fits-write.js";
@@ -189,6 +190,6 @@ function frameCards(frame: {
 			{ key: "DEC", value: Number(pointing.dec.toFixed(5)), comment: "mount, J2000 deg" },
 		);
 	}
-	cards.push({ key: "SWCREATE", value: "seestar-mcp" });
+	cards.push({ key: "SWCREATE", value: SERVER_NAME });
 	return cards;
 }
