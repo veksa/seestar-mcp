@@ -6,7 +6,8 @@ import {
 	PROCESSING_USAGE,
 } from "./processing/config.js";
 import { JobStore } from "./processing/jobs.js";
-import { createProcessingServer, PROCESSING_SERVER_VERSION } from "./processing/server.js";
+import { createProcessingServer } from "./processing/server.js";
+import { VERSION } from "./version.js";
 
 const argv = process.argv.slice(2);
 
@@ -16,7 +17,7 @@ if (argv.includes("--help") || argv.includes("-h")) {
 }
 
 if (argv.includes("--version") || argv.includes("-v")) {
-	console.log(PROCESSING_SERVER_VERSION);
+	console.log(VERSION);
 	process.exit(0);
 }
 
@@ -35,6 +36,6 @@ const jobs = new JobStore();
 serveStdio(() => createProcessingServer(config, jobs));
 
 console.error(
-	`astro-mcp ${PROCESSING_SERVER_VERSION} on stdio — sessions in ${config.workDir}\n` +
+	`astro-mcp ${VERSION} on stdio — sessions in ${config.workDir}\n` +
 		"Run astro_tools to see which processing programs were found.",
 );
